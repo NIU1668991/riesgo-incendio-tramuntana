@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riesgo de incendio forestal · Serra de Tramuntana</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; }
+    #map { position: absolute; inset: 0; }
+    .panel { background: rgba(255,255,255,0.94); padding: 10px 12px; border-radius: 8px;
+             box-shadow: 0 2px 10px rgba(0,0,0,0.2); max-width: 280px; font-size: 12px; line-height: 1.4; }
+    .panel h1 { font-size: 15px; margin: 0 0 4px; }
+    .panel a { color: #b3261e; }
+    .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    // ---- Configuración ----
+    const ARCHIVO = 'ej_6_riesgo_incendio_tramuntana.geojson';   // GeoJSON publicado en el mismo repositorio
+    const FICHA   = 'https://ideib.caib.es/cataleg/srv/cat/catalog.search#/metadata/25651811-c2b0-4755-99f6-eb9ccd21aaa1';
+    const CAMPO_NIVEL = 'CUANT_RIES';   // nivel de riesgo numérico (1 = bajo … 5 = extremo)
+    const CAMPO_TEXTO = 'ZAR';          // nivel de riesgo en texto
+
+    const map = L.map('map').setView([39.78, 2.78], 10);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    // Colores de menos a más riesgo
+    const colores = { 1: '#fee8c8', 2: '#fdbb84', 3: '#fc8d59', 4: '#e34a33', 5: '#990000' };
+    const colorDe = n => colores[n] || '#999999';
+
+    // ---- Panel con el título, la fuente y el enlace de descarga ----
+    const panel = L.control({ position: 'topright' });
+    panel.onAdd = () => {
+      const div = L.DomUtil.create('div', 'panel');
+      div.innerHTML =
+        '<h1>Riesgo de incendio forestal</h1>' +
+        'Serra de Tramuntana (Mallorca) · IV Plan 2015–2024<br>' +
+        '<a href="' + ARCHIVO + '" download>⬇ Descargar GeoJSON</a> · ' +
+        '<a href="' + FICHA + '" target="_blank">Ficha original (IDEIB)</a>' +
+        '<div class="legend" id="leyenda" style="margin-top:8px"></div>';
+      return div;
+    };
+    panel.addTo(map);
+
+    // ---- Cargar el GeoJSON ----
+    fetch(ARCHIVO)
+      .then(r => r.json())
+      .then(datos => {
+        const capa = L.geoJSON(datos, {
+          style: f => ({
+            color: '#555', weight: 0.4,
+            fillColor: colorDe(f.properties[CAMPO_NIVEL]),
+            fillOpacity: 0.7
+          }),
+          onEachFeature: (f, layer) => {
+            const p = f.properties;
+            layer.bindPopup('<b>' + (p[CAMPO_TEXTO] ?? 'Sin dato') + '</b><br>Nivel: ' + (p[CAMPO_NIVEL] ?? '—'));
+          },
+          attribution: 'Datos: Direcció General de Medi Natural i Gestió Forestal · IDEIB (CC BY-SA 4.0)'
+        }).addTo(map);
+
+        map.fitBounds(capa.getBounds());
+
+        // Leyenda construida a partir de los valores que hay en los datos
+        const clases = {};
+        datos.features.forEach(f => {
+          const n = f.properties[CAMPO_NIVEL];
+          if (n != null) clases[n] = f.properties[CAMPO_TEXTO] || ('Nivel ' + n);
+        });
+        document.getElementById('leyenda').innerHTML = Object.keys(clases).sort()
+          .map(n => '<div><i style="background:' + colorDe(n) + '"></i>' + clases[n] + '</div>').join('');
+      })
+      .catch(() => alert('No se ha podido cargar ' + ARCHIVO + '. Ábrelo desde GitHub Pages, no con doble clic.'));
+  </script>
+</body>
+</html>
