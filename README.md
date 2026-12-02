@@ -1,10 +1,4 @@
 # Riesgo de incendio forestal · Serra de Tramuntana
-
-**Mapa:** https://TU-USUARIO.github.io/riesgo-incendio-tramuntana/
-**Descarga directa:** https://TU-USUARIO.github.io/riesgo-incendio-tramuntana/riesgo_incendio_tramuntana.geojson
-
----
-
 ## Ficha del recurso
 
 | | |
