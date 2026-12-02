@@ -42,9 +42,7 @@
       const div = L.DomUtil.create('div', 'panel');
       div.innerHTML =
         '<h1>Riesgo de incendio forestal</h1>' +
-        'Serra de Tramuntana (Mallorca) · IV Plan 2015–2024<br>' +
-        '<a href="' + ARCHIVO + '" download>⬇ Descargar GeoJSON</a> · ' +
-        '<a href="' + FICHA + '" target="_blank">Ficha original (IDEIB)</a>' +
+        'Serra de Tramuntana (Mallorca)' +
         '<div class="legend" id="leyenda" style="margin-top:8px"></div>';
       return div;
     };
@@ -60,10 +58,6 @@
             fillColor: colorDe(f.properties[CAMPO_NIVEL]),
             fillOpacity: 0.7
           }),
-          onEachFeature: (f, layer) => {
-            const p = f.properties;
-            layer.bindPopup('<b>' + (p[CAMPO_TEXTO] ?? 'Sin dato') + '</b><br>Nivel: ' + (p[CAMPO_NIVEL] ?? '—'));
-          },
           attribution: 'Datos: Direcció General de Medi Natural i Gestió Forestal · IDEIB (CC BY-SA 4.0)'
         }).addTo(map);
 
